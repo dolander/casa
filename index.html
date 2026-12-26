@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Server di casa</title>
+<style>
+  :root { --bg:#f3f5f7; --card:#fff; --text:#17202a; --muted:#64707d; --line:#dfe4e9;
+          --ok:#178a45; --ko:#c62f2f; --wait:#b7791f; --accent:#1f6feb; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#111519; --card:#1b2127; --text:#e8edf2; --muted:#98a4b0; --line:#2c353e;
+            --ok:#3fc878; --ko:#ff6b6b; --wait:#e8b04b; --accent:#6ea8ff; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--text);
+         font:16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  main { max-width:900px; margin:0 auto; padding:24px 16px 40px; }
+  h1 { margin:0; font-size:1.6rem; }
+  h2 { margin:28px 0 10px; font-size:1.05rem; }
+  .muted { color:var(--muted); font-size:.875rem; }
+  .summary { margin-top:16px; padding:16px; background:var(--card); border:2px solid var(--wait);
+             border-radius:12px; display:flex; flex-wrap:wrap; gap:12px;
+             justify-content:space-between; align-items:center; }
+  .summary strong { font-size:1.2rem; }
+  .summary.ok { border-color:var(--ok); }
+  .summary.ko { border-color:var(--ko); }
+  button { font:inherit; padding:8px 14px; border-radius:8px; border:1px solid var(--line);
+           background:var(--bg); color:var(--text); cursor:pointer; }
+  .grid { display:grid; gap:12px; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); }
+  .card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px;
+          padding:16px; color:inherit; text-decoration:none; }
+  a.card:hover, a.card:focus-visible { border-color:var(--accent); }
+  .name { font-weight:600; margin-bottom:6px; }
+  .state { display:flex; align-items:center; gap:8px; font-weight:600; color:var(--wait); }
+  .state::before { content:""; width:12px; height:12px; border-radius:50%; background:currentColor; }
+  .ok .state { color:var(--ok); }
+  .ko .state { color:var(--ko); }
+  .open { margin-top:8px; color:var(--accent); font-size:.875rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Server di casa</h1>
+  <div class="muted">I servizi di casa si aprono solo dal Wi-Fi di casa o con Tailscale.</div>
+
+  <h2>Servizi</h2>
+  <div class="grid">
+    <a class="card" id="proxmox" href="https://192.168.178.210:8006" target="_blank" rel="noopener">
+      <div class="name">Proxmox</div>
+      <div class="muted">Gestione VM e backup</div>
+      <div class="open">Apri &rarr;</div>
+    </a>
+    <a class="card" id="ha" href="http://192.168.178.90" target="_blank" rel="noopener">
+      <div class="name">Home Assistant</div>
+      <div class="muted">VM 100, domotica</div>
+      <div class="open">Apri &rarr;</div>
+    </a>
+  </div>
+
+  <h2>App in Docker</h2>
+  <div class="grid">
+    <a class="card" id="wallos" href="http://192.168.178.149:8282" target="_blank" rel="noopener">
+      <div class="name">Wallos</div>
+      <div class="muted">Abbonamenti</div>
+      <div class="open">Apri &rarr;</div>
+    </a>
+  </div>
+
+  <h2>Collegamenti utili</h2>
+  <div class="grid">
+    <a class="card" id="fritz" href="http://192.168.178.1" target="_blank" rel="noopener">
+      <div class="name">FRITZ!Box</div>
+      <div class="open">Apri &rarr;</div>
+    </a>
+    <a class="card" id="meteo" href="https://vicchiometeo.it" target="_blank" rel="noopener">
+      <div class="name">vicchiometeo.it</div>
+      <div class="open">Apri &rarr;</div>
+    </a>
+    <a class="card" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">
+      <div class="name">Tailscale</div>
+      <div class="muted">Elenco dispositivi collegati</div>
+      <div class="open">Apri &rarr;</div>
+    </a>
+  </div>
+
+</main>
+
+</body>
+</html>
