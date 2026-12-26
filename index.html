@@ -43,24 +43,45 @@
   <h1>Server di casa</h1>
   <div class="muted">I servizi di casa si aprono solo dal Wi-Fi di casa o con Tailscale.</div>
 
-  <h2>Servizi</h2>
+  <div class="summary" id="summary" aria-live="polite">
+    <div>
+      <strong id="summaryText">Controllo in corso...</strong>
+      <div class="muted" id="lastCheck"></div>
+    </div>
+    <button type="button" id="refresh">Controlla ora</button>
+  </div>
+
+  <h2>Stato</h2>
   <div class="grid">
+    <div class="card" id="server">
+      <div class="name">Server (mini PC)</div>
+      <div class="state">Controllo...</div>
+      <div class="muted">192.168.178.210</div>
+    </div>
     <a class="card" id="proxmox" href="https://192.168.178.210:8006" target="_blank" rel="noopener">
       <div class="name">Proxmox</div>
+      <div class="state">Controllo...</div>
       <div class="muted">Gestione VM e backup</div>
       <div class="open">Apri &rarr;</div>
     </a>
     <a class="card" id="ha" href="http://192.168.178.90" target="_blank" rel="noopener">
       <div class="name">Home Assistant</div>
+      <div class="state">Controllo...</div>
       <div class="muted">VM 100, domotica</div>
       <div class="open">Apri &rarr;</div>
     </a>
+    <div class="card" id="docker">
+      <div class="name">Docker</div>
+      <div class="state">Controllo...</div>
+      <div class="muted">VM 101 (stato dedotto da Wallos)</div>
+    </div>
   </div>
 
   <h2>App in Docker</h2>
   <div class="grid">
     <a class="card" id="wallos" href="http://192.168.178.149:8282" target="_blank" rel="noopener">
       <div class="name">Wallos</div>
+      <div class="state">Controllo...</div>
       <div class="muted">Abbonamenti</div>
       <div class="open">Apri &rarr;</div>
     </a>
@@ -70,10 +91,12 @@
   <div class="grid">
     <a class="card" id="fritz" href="http://192.168.178.1" target="_blank" rel="noopener">
       <div class="name">FRITZ!Box</div>
+      <div class="state">Controllo...</div>
       <div class="open">Apri &rarr;</div>
     </a>
     <a class="card" id="meteo" href="https://vicchiometeo.it" target="_blank" rel="noopener">
       <div class="name">vicchiometeo.it</div>
+      <div class="state">Controllo...</div>
       <div class="open">Apri &rarr;</div>
     </a>
     <a class="card" href="https://login.tailscale.com/admin/machines" target="_blank" rel="noopener">
@@ -85,5 +108,76 @@
 
 </main>
 
+<script>
+  // Indirizzi da controllare: la chiave è l'id del riquadro
+  const SERVICES = {
+    proxmox: "https://192.168.178.210:8006/",
+    ha:      "http://192.168.178.90/",
+    wallos:  "http://192.168.178.149:8282/",
+    fritz:   "http://192.168.178.1/",
+    meteo:   "https://vicchiometeo.it/"
+  };
+  let running = false;
+  // Da una pagina https solo Chrome e simili possono controllare i servizi di casa
+  const CANNOT_CHECK = location.protocol === "https:" && !navigator.userAgentData;
+
+  function setState(id, ok, text) {
+    const card = document.getElementById(id);
+    card.classList.remove("ok", "ko");
+    card.classList.add(ok ? "ok" : "ko");
+    card.querySelector(".state").textContent = text;
+  }
+
+  // Vero se l'indirizzo risponde entro 6 secondi
+  async function responds(url) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 6000);
+    try {
+      await fetch(url, { mode: "no-cors", cache: "no-store", signal: controller.signal });
+      return true;
+    } catch (e) {
+      return false;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function checkAll() {
+    if (running) return;
+    running = true;
+    const up = {};
+    await Promise.all(Object.entries(SERVICES).map(async ([id, url]) => {
+      up[id] = await responds(url);
+      setState(id, up[id], up[id] ? "Risponde" : "Non risponde");
+    }));
+
+    const serverUp = up.proxmox || up.ha || up.wallos;
+    setState("server", serverUp, serverUp ? "Acceso" : "Spento o irraggiungibile");
+    setState("docker", up.wallos, up.wallos ? "In funzione" : "Da verificare");
+
+    const down = [["proxmox", "Proxmox"], ["ha", "Home Assistant"], ["wallos", "Wallos"]]
+      .filter(([id]) => !up[id]).map(([, name]) => name);
+    const summary = document.getElementById("summary");
+    summary.className = "summary " + (down.length ? "ko" : "ok");
+    document.getElementById("summaryText").textContent =
+      !serverUp ? "Server non raggiungibile: è acceso? Sei sulla rete di casa?" :
+      down.length ? "Non risponde: " + down.join(", ") :
+      "Tutto in funzione";
+    document.getElementById("lastCheck").textContent =
+      "Ultimo controllo: " + new Date().toLocaleTimeString("it-IT") + " (si ripete ogni 30 secondi)";
+    running = false;
+  }
+
+  if (CANNOT_CHECK) {
+    document.querySelectorAll(".state").forEach(el => el.textContent = "Non verificabile");
+    document.getElementById("summaryText").textContent =
+      "Stato non disponibile su questo browser. I collegamenti funzionano.";
+    document.getElementById("refresh").hidden = true;
+  } else {
+    document.getElementById("refresh").addEventListener("click", checkAll);
+    checkAll();
+    setInterval(checkAll, 30000);
+  }
+</script>
 </body>
 </html>
